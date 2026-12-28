@@ -29,3 +29,39 @@ jobs:
         run: >
           xcodebuild build -project MarketWire.xcodeproj -scheme MarketWire
           -destination "generic/platform=macOS" CODE_SIGNING_ALLOWED=NO
+      - name: Open every screen in the iPhone simulator
+        run: |
+          set -eo pipefail
+          mkdir -p shots
+          xcodebuild build -quiet -project MarketWire.xcodeproj -scheme MarketWire -derivedDataPath sim \
+            -destination "generic/platform=iOS Simulator" ARCHS="$(uname -m)" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
+          APP=$(ls -d sim/Build/Products/Debug-iphonesimulator/MarketWire.app)
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          DEV=$(xcrun simctl list devices available | grep -m1 "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          for T in Markets News Watchlist Calendar Alerts Saved Settings; do
+            xcrun simctl launch --terminate-running-process "$DEV" "$ID" -startTab $T
+            sleep $([ $T = Markets ] && echo 45 || echo 12)
+            xcrun simctl io "$DEV" screenshot shots/phone-$T.png
+            xcrun simctl spawn "$DEV" launchctl list | grep "$ID" || { echo "::error::The iPhone app closed on $T"; exit 1; }
+          done
+      - name: Open every screen on the Mac
+        if: always()
+        run: |
+          mkdir -p shots
+          APP=$(ls -d ~/Library/Developer/Xcode/DerivedData/MarketWire-*/Build/Products/Debug/MarketWire.app)
+          for T in Markets News Watchlist Calendar Alerts Saved Settings; do
+            "$APP/Contents/MacOS/MarketWire" -startTab $T > shots/mac-$T.log 2>&1 & P=$!
+            sleep $([ $T = Markets ] && echo 45 || echo 12)
+            screencapture -x shots/mac-$T.png || true
+            kill -0 $P || { echo "::error::The Mac app closed on $T"; cat shots/mac-$T.log; exit 1; }
+            kill $P; wait $P || true
+          done
+      - name: Collect crash reports
+        if: always()
+        run: cp ~/Library/Logs/DiagnosticReports/MarketWire* shots/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots }

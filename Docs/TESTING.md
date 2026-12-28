@@ -14,6 +14,8 @@ cd Backend && node --test
 
 They cover market hours and holidays from 2024 to 2027, daylight saving, provider formats, retries and rate limits, offline behavior, news sorting and merging, alerts, quiet hours, briefings, and sync. Numbers in test files are test inputs and are never shipped in the app.
 
+On GitHub, `.github/workflows/build.yml` runs these after every push. It also builds the iPhone and Mac apps, opens every screen in the iPhone simulator and on a Mac, and saves screenshots with the run.
+
 ## Check the real sources
 
 ```bash

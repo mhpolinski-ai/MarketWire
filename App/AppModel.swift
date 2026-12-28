@@ -68,6 +68,10 @@ final class AppModel {
         device = AppEnvironment.device
         snapshot = AppEnvironment.store.load(DashboardSnapshot.self, "snapshot") ?? DashboardSnapshot()
         alertHistory = service.alertHistory()
+        #if DEBUG
+        // Lets the automated launch check open each screen: -startTab News
+        if let t = UserDefaults.standard.string(forKey: "startTab").flatMap(AppTab.init(rawValue:)) { tab = t }
+        #endif
     }
 
     // MARK: Lifecycle
