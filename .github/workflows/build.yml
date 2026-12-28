@@ -14,14 +14,18 @@ jobs:
       - uses: actions/checkout@v4
       - run: cd Backend && node --test
   apps:
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        destination: ["generic/platform=iOS", "generic/platform=macOS"]
+    # One Intel Mac for both builds: Apple silicon runners are often in short supply.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
-      - run: >
+      - name: Build for iPhone
+        run: >
           xcodebuild build -project MarketWire.xcodeproj -scheme MarketWire
-          -destination "${{ matrix.destination }}" CODE_SIGNING_ALLOWED=NO
+          -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO
+      - name: Build for Mac
+        if: always()
+        run: >
+          xcodebuild build -project MarketWire.xcodeproj -scheme MarketWire
+          -destination "generic/platform=macOS" CODE_SIGNING_ALLOWED=NO
