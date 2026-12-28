@@ -1,0 +1,27 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/MarketWireCore
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd Backend && node --test
+  apps:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        destination: ["generic/platform=iOS", "generic/platform=macOS"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: >
+          xcodebuild build -project MarketWire.xcodeproj -scheme MarketWire
+          -destination "${{ matrix.destination }}" CODE_SIGNING_ALLOWED=NO

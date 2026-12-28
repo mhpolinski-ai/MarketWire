@@ -1,0 +1,66 @@
+# Source for MarketWire.xcodeproj, generated with XcodeGen. You do not need XcodeGen to build the app.
+name: MarketWire
+options:
+  deploymentTarget: { iOS: "18.0", macOS: "15.0" }
+  createIntermediateGroups: true
+configFiles: { Debug: Config/MarketWire.xcconfig, Release: Config/MarketWire.xcconfig }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+    ENABLE_HARDENED_RUNTIME: YES
+fileGroups: [Config, README.md, Docs]
+packages:
+  MarketWireCore: { path: Packages/MarketWireCore }
+targets:
+  MarketWire:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    platform: auto
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_NAME: MarketWire
+        PRODUCT_BUNDLE_IDENTIFIER: $(MW_BUNDLE_ID)
+        INFOPLIST_FILE: Config/App-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Config/Entitlements/App-$(MW_TIER)-iOS.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Entitlements/App-$(MW_TIER)-macOS.entitlements
+        "LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]": "$(inherited) @executable_path/Frameworks"
+        "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - package: MarketWireCore
+      - target: MarketWireWidgets
+  MarketWireWidgets:
+    type: app-extension
+    supportedDestinations: [iOS, macOS]
+    platform: auto
+    sources: [Widgets, Shared]
+    settings:
+      base:
+        PRODUCT_NAME: MarketWireWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(MW_BUNDLE_ID).widgets
+        INFOPLIST_FILE: Config/Widgets-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Config/Entitlements/Widgets-iOS.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Entitlements/Widgets-macOS.entitlements
+        "LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]": "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    dependencies:
+      - package: MarketWireCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+schemes:
+  MarketWire:
+    build: { targets: { MarketWire: all, MarketWireWidgets: all } }
+    run: { config: Debug }
+    test: { targets: [ { package: MarketWireCore/MarketWireCoreTests } ] }
+    archive: { config: Release }

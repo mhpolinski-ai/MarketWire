@@ -1,0 +1,17 @@
+// The only settings most people need to know about.
+//
+// MW_TIER = Free   Works with any Apple Account. Syncs through an iCloud Drive folder.
+// MW_TIER = Paid   Needs the $99 per year Apple Developer Program. Adds iCloud sync, push and
+//                  time-sensitive notifications.
+MW_TIER = Free
+
+// Derived from your team, so every identifier is unique without editing anything.
+MW_TEAM = $(DEVELOPMENT_TEAM:default=NOTEAM)
+MW_BUNDLE_ID = com.marketwire.$(MW_TEAM)
+
+// macOS uses a team-prefixed App Group, which avoids a permission prompt at launch.
+MW_APP_GROUP[sdk=iphone*] = group.$(MW_BUNDLE_ID)
+MW_APP_GROUP[sdk=macosx*] = $(MW_TEAM).$(MW_BUNDLE_ID)
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
